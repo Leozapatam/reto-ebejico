@@ -57,7 +57,36 @@ const ICONS = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="3" x2="12" y2="9" stroke="currentColor" stroke-width="1.8"/><line x1="4.2" y1="16.5" x2="9.4" y2="13.5" stroke="currentColor" stroke-width="1.8"/><line x1="19.8" y1="16.5" x2="14.6" y2="13.5" stroke="currentColor" stroke-width="1.8"/></svg>',
   dpad:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l3.5-3.5v2.2h9V8.5L20 12l-3.5 3.5v-2.2h-9v2.2z" fill="currentColor"/></svg>',
+  fullscreen:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  fullscreenExit:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  feedback:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 };
+
+export const FEEDBACK_RECIPIENT_EMAIL = 'contacto@miradaparda.com';
+export const FEEDBACK_CC_EMAIL = 'leozapatam10@gmail.com';
+
+function detectDeviceInfo(): string {
+  if (typeof navigator === 'undefined') return 'Dispositivo desconocido';
+  const ua = navigator.userAgent || '';
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  let os = 'PC';
+  if (/Android/i.test(ua)) os = 'Android';
+  else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+  else if (/Windows/i.test(ua)) os = 'Windows';
+  else if (/Macintosh|Mac OS/i.test(ua)) os = 'macOS';
+  else if (/Linux/i.test(ua)) os = 'Linux';
+
+  let browser = 'Navegador';
+  if (/Edg\//i.test(ua)) browser = 'Edge';
+  else if (/Chrome\//i.test(ua)) browser = 'Chrome';
+  else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = 'Safari';
+  else if (/Firefox\//i.test(ua)) browser = 'Firefox';
+
+  return `${os} (${browser}) · ${isMobile ? 'Móvil' : 'Escritorio'}`;
+}
 
 const TOURISM_STORAGE_KEY = 'reto-ebejico:tourism:visited:v1';
 const STEER_MODE_STORAGE_KEY = 'reto-ebejico:steer-mode:v1';
@@ -114,6 +143,8 @@ export class HudController {
   private currentNearbySpot: TouristSpot | null = null;
   private tourModalOpen = false;
   private wasPausedByModal = false;
+  private feedbackModalOpen = false;
+  private feedbackSelectedRating = 5;
   private visitedSpots: Set<string> = new Set();
   private best: BestRun | null = null;
   private lastSnapshot?: GameSnapshot;
@@ -1658,4 +1689,174 @@ export class HudController {
     list.hidden = !list.hidden;
     this.el.btnToggleGuideList.textContent = list.hidden ? 'Ver todos los lugares ▼' : 'Ocultar lista ▲';
   }
+
+  // Pantalla completa
+  private toggleFullscreen(): void {
+    try {
+      const doc = document as any;
+      const docEl = document.documentElement as any;
+      const isFs = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+      if (!isFs) {
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        } else if (docEl.msRequestFullscreen) {
+          docEl.msRequestFullscreen();
+        }
+      } else {
+        if (doc.exitFullscreen) {
+          doc.exitFullscreen().catch(() => {});
+        } else if (doc.webkitExitFullscreen) {
+          doc.webkitExitFullscreen();
+        } else if (doc.msExitFullscreen) {
+          doc.msExitFullscreen();
+        }
+      }
+    } catch (err) {
+      console.warn('No se pudo alternar pantalla completa:', err);
+    }
+  }
+
+  private updateFullscreenIcon(): void {
+    const doc = document as any;
+    const isFs = !!(doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement);
+    if (this.el.btnFullscreen) {
+      this.el.btnFullscreen.innerHTML = isFs ? ICONS.fullscreenExit : ICONS.fullscreen;
+      this.el.btnFullscreen.setAttribute('title', isFs ? 'Salir de pantalla completa' : 'Pantalla completa');
+    }
+  }
+
+  // Modal de Feedback para Testers
+  openFeedbackModal(): void {
+    if (this.feedbackModalOpen) return;
+    const wasPaused = this.screen === 'race';
+    if (wasPaused) {
+      this.callbacks.onTogglePause();
+      this.wasPausedByModal = true;
+    }
+    this.feedbackModalOpen = true;
+
+    // Prefill device info
+    if (this.el.feedbackDevice && !(this.el.feedbackDevice as HTMLInputElement).value) {
+      (this.el.feedbackDevice as HTMLInputElement).value = detectDeviceInfo();
+    }
+    // Prefill current steer mode
+    if (this.el.feedbackControl) {
+      (this.el.feedbackControl as HTMLSelectElement).value =
+        this.steerMode === 'wheel' ? 'Timón de lazo (análogo)' : 'Botones táctiles';
+    }
+
+    this.setFeedbackRating(5);
+    this.hideFeedbackStatus();
+    this.el.feedbackModal.hidden = false;
+  }
+
+  closeFeedbackModal(): void {
+    if (!this.feedbackModalOpen) return;
+    this.el.feedbackModal.hidden = true;
+    this.feedbackModalOpen = false;
+    if (this.wasPausedByModal) {
+      this.wasPausedByModal = false;
+      this.callbacks.onTogglePause();
+    }
+  }
+
+  private setFeedbackRating(rating: number): void {
+    this.feedbackSelectedRating = Math.max(1, Math.min(5, rating));
+    if (!this.el.feedbackRating) return;
+    const btns = this.el.feedbackRating.querySelectorAll<HTMLButtonElement>('.star-btn');
+    btns.forEach((b) => {
+      const v = parseInt(b.dataset.val || '0', 10);
+      b.classList.toggle('active', v <= this.feedbackSelectedRating);
+    });
+  }
+
+  private showFeedbackStatus(msg: string, type: 'info' | 'success' | 'error', isHtml = false): void {
+    const el = this.el.feedbackStatus;
+    if (!el) return;
+    el.className = `feedback-status ${type}`;
+    if (isHtml) el.innerHTML = msg;
+    else el.textContent = msg;
+    el.hidden = false;
+  }
+
+  private hideFeedbackStatus(): void {
+    const el = this.el.feedbackStatus;
+    if (!el) return;
+    el.hidden = true;
+    el.textContent = '';
+  }
+
+  private async submitFeedback(): Promise<void> {
+    const name = ((this.el.feedbackName as HTMLInputElement)?.value || '').trim();
+    const device = ((this.el.feedbackDevice as HTMLInputElement)?.value || '').trim();
+    const control = (this.el.feedbackControl as HTMLSelectElement)?.value || 'No especificado';
+    const rating = this.feedbackSelectedRating;
+    const comments = ((this.el.feedbackComments as HTMLTextAreaElement)?.value || '').trim();
+
+    if (!comments) {
+      this.showFeedbackStatus('Por favor escribe tu opinión, sugerencia o fallo encontrado.', 'error');
+      return;
+    }
+
+    const submitBtn = this.el.btnFeedbackSubmit as HTMLButtonElement;
+    const submitText = this.el.feedbackSubmitText as HTMLElement;
+    submitBtn.disabled = true;
+    submitText.textContent = 'Enviando...';
+    this.showFeedbackStatus('Enviando comentarios a Mirada Parda...', 'info');
+
+    const payload = {
+      _subject: `[Reto Ebéjico - Tester] ${rating}★ de ${name || 'Piloto anónimo'} (${device})`,
+      nombre_piloto: name || 'Anónimo',
+      dispositivo: device || 'No especificado',
+      control_utilizado: control,
+      modalidad_actual: this.selectedTrack === 'real' ? (this.selectedMode === 'tour' ? 'Turismo' : 'Contrarreloj') : 'Práctica',
+      calificacion: `${rating} de 5 estrellas`,
+      comentarios_y_sugerencias: comments,
+      fecha_hora: new Date().toLocaleString('es-CO'),
+      _cc: FEEDBACK_CC_EMAIL,
+      _template: 'table',
+    };
+
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${FEEDBACK_RECIPIENT_EMAIL}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        this.showFeedbackStatus('¡Muchas gracias! Tus comentarios han sido recibidos por el equipo de Mirada Parda.', 'success');
+        submitText.textContent = '¡Enviado!';
+        setTimeout(() => {
+          this.closeFeedbackModal();
+          submitBtn.disabled = false;
+          submitText.textContent = 'Enviar a Mirada Parda';
+          if (this.el.feedbackComments) (this.el.feedbackComments as HTMLTextAreaElement).value = '';
+          this.hideFeedbackStatus();
+        }, 2200);
+      } else {
+        throw new Error('Respuesta no exitosa');
+      }
+    } catch (err) {
+      console.warn('Envío automático falló, ofreciendo fallback directo:', err);
+      const subject = encodeURIComponent(`[Reto Ebéjico - Tester] Comentarios de ${name || 'Piloto'}`);
+      const body = encodeURIComponent(
+        `Nombre: ${name || 'Anónimo'}\nDispositivo: ${device}\nControl: ${control}\nCalificación: ${rating}/5\n\nComentarios:\n${comments}`
+      );
+      const mailtoUrl = `mailto:${FEEDBACK_RECIPIENT_EMAIL},${FEEDBACK_CC_EMAIL}?subject=${subject}&body=${body}`;
+      this.showFeedbackStatus(
+        `No se pudo enviar automáticamente por la red. <a href="${mailtoUrl}" target="_blank" style="color: #c8a96e; text-decoration: underline; font-weight: 600;">Haz clic aquí para enviar directamente desde tu correo</a> o escríbenos a ${FEEDBACK_RECIPIENT_EMAIL}.`,
+        'error',
+        true
+      );
+      submitBtn.disabled = false;
+      submitText.textContent = 'Reintentar';
+    }
+  }
+
 }

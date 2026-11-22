@@ -29,6 +29,8 @@ export class InputManager {
 
   private initKeyboardListeners(): void {
     window.addEventListener('keydown', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       this.keys.add(e.code);
       // Evita que las flechas y el espacio desplacen la página o activen el botón enfocado

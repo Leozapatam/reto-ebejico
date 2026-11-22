@@ -2135,3 +2135,200 @@ kbd {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ==========================================================================
+   FEEDBACK DE TESTERS Y FORMULARIO DE REPORTE (MIRADA PARDA)
+   ========================================================================== */
+
+.menu-tester-bar {
+  margin: 12px 0 6px;
+  display: flex;
+  justify-content: center;
+}
+
+.btn-menu-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  border-radius: 999px;
+  background: rgba(200, 169, 110, 0.1);
+  border: 1px solid rgba(200, 169, 110, 0.35);
+  color: var(--ebejico-oro-ancestral, #c8a96e);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-menu-feedback svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-menu-feedback:hover {
+  background: rgba(200, 169, 110, 0.22);
+  border-color: var(--ebejico-oro-ancestral, #c8a96e);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.screen-feedback-modal {
+  z-index: 110;
+}
+
+.feedback-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ebejico-verde-selva, #0e2017);
+  border: 1.5px solid var(--ebejico-oro-ancestral, #c8a96e);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 24px rgba(200, 169, 110, 0.25);
+  overflow: hidden;
+  animation: tourModalEnter 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.15);
+}
+
+.feedback-modal-body {
+  padding: 18px 24px 24px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.feedback-modal-title {
+  margin: 0 0 4px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ebejico-crema-niebla, #f5f0e8);
+  letter-spacing: -0.3px;
+}
+
+.feedback-modal-sub {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ebejico-oro-ancestral, #c8a96e);
+  opacity: 0.9;
+}
+
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.feedback-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.feedback-form .form-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ebejico-crema-niebla, #e8ddc8);
+  letter-spacing: 0.2px;
+}
+
+.feedback-form .form-opt {
+  font-weight: 400;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.feedback-form .form-input,
+.feedback-form .form-select,
+.feedback-form .form-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(6, 14, 10, 0.85);
+  border: 1px solid rgba(200, 169, 110, 0.3);
+  border-radius: 8px;
+  color: #fff;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feedback-form .form-input:focus,
+.feedback-form .form-select:focus,
+.feedback-form .form-textarea:focus {
+  border-color: var(--ebejico-oro-ancestral, #c8a96e);
+  box-shadow: 0 0 0 2px rgba(200, 169, 110, 0.25);
+}
+
+.feedback-form .form-row-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .feedback-form .form-row-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.feedback-rating {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.star-btn {
+  background: none;
+  border: none;
+  font-size: 28px;
+  line-height: 1;
+  color: rgba(200, 169, 110, 0.25);
+  cursor: pointer;
+  padding: 2px 4px;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.star-btn:hover {
+  transform: scale(1.22);
+}
+
+.star-btn.active {
+  color: #f5b026;
+  text-shadow: 0 0 10px rgba(245, 176, 38, 0.45);
+}
+
+.feedback-status {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.feedback-status.info {
+  background: rgba(30, 60, 90, 0.45);
+  border: 1px solid rgba(100, 180, 255, 0.4);
+  color: #bcd8f5;
+}
+
+.feedback-status.success {
+  background: rgba(20, 80, 40, 0.5);
+  border: 1px solid rgba(80, 200, 120, 0.5);
+  color: #a4f0c0;
+}
+
+.feedback-status.error {
+  background: rgba(90, 20, 20, 0.5);
+  border: 1px solid rgba(255, 100, 100, 0.4);
+  color: #f7b4b4;
+}
+
+.feedback-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
