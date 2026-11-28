@@ -1,14 +1,14 @@
 import { ControlInput, VehicleConfig, VehicleState } from './types';
 
 export const DEFAULT_VEHICLE_CONFIG: VehicleConfig = {
-  maxSpeed: 330,           // Velocidad punta emocionante (~72-78 km/h en bajada larga), pero requiere tiempo para acumularla
-  acceleration: 125,       // Torque progresivo: arranque dócil y aceleración gradual (sin despegues violentos)
-  brakingPower: 960,       // Freno de palanca con zapata de respuesta inmediata y firme
+  maxSpeed: 440,           // Velocidad punta alta (puede superar los 100 km/h en bajadas prolongadas)
+  acceleration: 115,       // Torque progresivo: arranque dócil, requiere tiempo e inercia para ganar velocidad
+  brakingPower: 980,       // Freno de palanca con zapata de respuesta inmediata y firme para controlar la velocidad
   reverseSpeed: 80,        // Marcha atrás moderada
   turnSpeed: 4.6,          // Respuesta de giro ágil en horquillas y curvas cerradas sin subviraje
   grip: 0.94,              // Balineras con excelente agarre al asfalto
-  drag: 0.988,             // Inercia alta: conserva la velocidad ganada en bajada
-  offroadFriction: 0.65,   // Fricción si pisa la berma
+  drag: 0.988,             // Inercia alta que conserva el impulso
+  offroadFriction: 0.62,   // Fricción si pisa la berma
   length: 16,              // Tamaño reducido para ocupar exactamente un carril de la vía real
   width: 8,                // Proporción idéntica a la pista de prueba
 };
@@ -116,13 +116,13 @@ export class Vehicle {
     const roadMaxSpeed = this.config.maxSpeed * slopeSpeedFactor;
     const effectiveMaxSpeed = isOffroad ? roadMaxSpeed * this.config.offroadFriction : roadMaxSpeed;
 
-    // Curva de torque progresivo: el carro arranca dócil y se demora en construir velocidad máxima
+    // Curva de torque progresivo: el carro arranca dócil y se demora en construir velocidad máxima (100+ km/h)
     const speedRatioToMax = Math.max(0, Math.min(1, Math.abs(forwardSpeed) / (effectiveMaxSpeed || 1)));
-    const torqueCurve = Math.max(0.30, 1 - 0.65 * speedRatioToMax);
+    const torqueCurve = Math.max(0.18, 1 - 0.82 * speedRatioToMax);
     const pushAccel = input.throttle * this.config.acceleration * torqueCurve;
 
-    // Resistencia aerodinámica que frena la aceleración por gravedad a altas velocidades
-    const aeroResistance = speedRatioToMax * speedRatioToMax * 150;
+    // Resistencia aerodinámica que crece fuertemente a altas velocidades: llegar a 100+ km/h exige una bajada prolongada y limpia
+    const aeroResistance = Math.pow(speedRatioToMax, 2.0) * 240;
     const netGravity = forwardSpeed >= 0 ? Math.max(0, gravityAccel - aeroResistance) : gravityAccel;
 
     if (input.throttle > 0) {

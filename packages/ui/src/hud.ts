@@ -1,3 +1,4 @@
+import { leaderboardService, LeaderboardEntry } from './leaderboard';
 import { GameEvent, GameSnapshot } from '@core/types';
 import { Track, TrackType } from '@core/track';
 import { StepTimer } from '@core/timer';
@@ -63,6 +64,8 @@ const ICONS = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   feedback:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  trophy:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6a6 6 0 01-12 0z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 5H3a2 2 0 00-2 2v1a4 4 0 004 4h1M18 5h3a2 2 0 012 2v1a4 4 0 01-4 4h-1M12 15v4M8 21h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 };
 
 export const FEEDBACK_RECIPIENT_EMAIL = 'contacto@miradaparda.com';
@@ -145,6 +148,9 @@ export class HudController {
   private wasPausedByModal = false;
   private feedbackModalOpen = false;
   private feedbackSelectedRating = 5;
+  private leaderboardModalOpen = false;
+  private leaderboardViewTrack: 'real' | 'test' = 'real';
+  private lastFinishSnapshot: GameSnapshot | null = null;
   private visitedSpots: Set<string> = new Set();
   private best: BestRun | null = null;
   private lastSnapshot?: GameSnapshot;
@@ -482,6 +488,41 @@ export class HudController {
           <div class="card">
             <p class="eyebrow">Carrera detenida</p>
             <h2 class="card-title">Pausa</h2>
+            <!-- Registro en el Ranking de Ebéjico -->
+            <div class="finish-leaderboard-box" data-el="finishLeaderboardBox">
+              <div class="finish-lb-header">
+                <span class="finish-lb-title">🏆 Tabla de Récords · Reto Ebéjico</span>
+              </div>
+              
+              <div class="finish-lb-form" data-el="finishLbForm">
+                <label class="form-label" for="pilot-name">Inscribe tu nombre en la clasificación oficial:</label>
+                <div class="finish-lb-input-group">
+                  <input type="text" id="pilot-name" class="form-input" data-el="inputPilotName" placeholder="Tu nombre o seudónimo" maxlength="24" />
+                  <button type="button" class="btn-primary" data-el="btnSubmitScore">Guardar marca</button>
+                </div>
+              </div>
+
+              <div class="finish-lb-success" data-el="finishLbSavedMsg" hidden>
+                <span>✓ ¡Tu marca quedó inscrita en la Tabla de Récords!</span>
+              </div>
+
+              <div class="finish-lb-table-wrap">
+                <table class="finish-lb-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Piloto</th>
+                      <th>Tiempo</th>
+                      <th>Vel. Máx</th>
+                      <th>Giro</th>
+                      <th>Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody data-el="finishLbTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
             <div class="card-actions">
               <button class="btn-primary" data-el="btnResume">Continuar <kbd>P</kbd></button>
               <button class="btn-ghost" data-el="btnPauseSteerToggle">☸️ Dirección: <strong data-el="pauseSteerModeLabel">Botones</strong></button>
@@ -562,6 +603,43 @@ export class HudController {
               </a>
               <button class="btn-primary" data-el="btnTourModalResume">Continuar recorrido <kbd>Esc</kbd></button>
             </footer>
+          </div>
+        </section>
+        <!-- Modal Tabla de Récords y Ranking Completo -->
+        <section class="screen screen-tour-modal screen-lb-modal" data-el="leaderboardModal" hidden aria-modal="true" role="dialog" aria-labelledby="lbModalTitle">
+          <div class="feedback-modal-card lb-modal-card">
+            <header class="tour-modal-header">
+              <div class="tour-modal-meta">
+                <span class="tour-tag">🏆 Ranking Oficial · Reto Ebéjico</span>
+              </div>
+              <button class="icon-btn tour-modal-close" data-el="btnLbModalClose" title="Cerrar (Esc)">✕</button>
+            </header>
+
+            <div class="feedback-modal-body lb-modal-body">
+              <h2 class="feedback-modal-title" id="lbModalTitle">Tabla de Clasificación</h2>
+              <p class="feedback-modal-sub">Mejores marcas registradas por pilotos en la bajada del Túnel a Ebéjico.</p>
+
+              <div class="segmented segmented-lb" role="radiogroup" aria-label="Pista del ranking">
+                <button type="button" role="radio" data-el="optLbReal" aria-checked="true">Contrarreloj (22 km)</button>
+                <button type="button" role="radio" data-el="optLbTest" aria-checked="false">Pista de Prueba</button>
+              </div>
+
+              <div class="finish-lb-table-wrap lb-modal-table-wrap">
+                <table class="finish-lb-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Piloto</th>
+                      <th>Tiempo</th>
+                      <th>Vel. Máx</th>
+                      <th>Giro</th>
+                      <th>Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody data-el="lbModalTableBody"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </section>
       </div>`
@@ -981,6 +1059,7 @@ export class HudController {
   }
 
   showFinish(snapshot: GameSnapshot, summary: FinishSummary): void {
+    this.lastFinishSnapshot = snapshot;
     const isReal = this.track?.trackType === 'real';
     this.setText(this.el.finishEyebrow, isReal ? 'Parque Principal · 1.141 msnm' : 'Circuito de práctica');
     this.setText(this.el.finishTitle, isReal ? '¡Llegaste a Ebéjico!' : '¡Circuito completado!');
@@ -997,6 +1076,7 @@ export class HudController {
       compare = 'Primera bajada registrada en este dispositivo';
     }
     this.setText(this.el.finishCompare, compare);
+    this.renderFinishLeaderboardSection();
 
     const st = snapshot.stats;
     const stats: Array<[string, string]> = [
@@ -1857,6 +1937,116 @@ export class HudController {
       submitBtn.disabled = false;
       submitText.textContent = 'Reintentar';
     }
+  }
+
+
+  // Leaderboard / Ranking
+  private renderFinishLeaderboardSection(): void {
+    if (!this.lastFinishSnapshot || !this.el.finishLeaderboardBox) return;
+    if (this.selectedMode === 'tour') {
+      this.el.finishLeaderboardBox.hidden = true;
+      return;
+    }
+    this.el.finishLeaderboardBox.hidden = false;
+    if (this.el.finishLbForm) this.el.finishLbForm.hidden = false;
+    if (this.el.finishLbSavedMsg) this.el.finishLbSavedMsg.hidden = true;
+    if (this.el.inputPilotName) {
+      (this.el.inputPilotName as HTMLInputElement).value = leaderboardService.getLastSavedPilotName();
+    }
+    this.renderLeaderboardTable(
+      this.el.finishLbTableBody as HTMLElement,
+      (this.track?.trackType || 'real') || 'real'
+    );
+  }
+
+  private renderLeaderboardTable(tbody: HTMLElement, trackType: string): void {
+    if (!tbody) return;
+    const scores = leaderboardService.getScores(trackType);
+    tbody.innerHTML = scores
+      .slice(0, 10)
+      .map((s, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : String(idx + 1) + 'º';
+        const rowClass = s.isCurrentPlayer ? 'is-player-row' : '';
+        const steerIcon = s.steerMode === 'wheel' ? '☸️ Timón' : '◀▶ Botones';
+        return '<tr class="' + rowClass + '">' +
+          '<td class="col-rank">' + medal + '</td>' +
+          '<td class="col-name">' + s.name + (s.isCurrentPlayer ? ' <span class="you-badge">TÚ</span>' : '') + '</td>' +
+          '<td class="col-time"><strong>' + s.formattedTime + '</strong></td>' +
+          '<td class="col-speed">' + s.topSpeedKmh + ' km/h</td>' +
+          '<td class="col-steer">' + steerIcon + '</td>' +
+          '<td class="col-date">' + s.date + '</td>' +
+        '</tr>';
+      })
+      .join('');
+  }
+
+  openLeaderboardModal(trackType?: 'real' | 'test'): void {
+    if (this.leaderboardModalOpen) return;
+    const wasPaused = this.screen === 'race';
+    if (wasPaused) {
+      this.callbacks.onTogglePause();
+      this.wasPausedByModal = true;
+    }
+    this.leaderboardModalOpen = true;
+    this.leaderboardViewTrack = trackType || (this.selectedTrack as 'real' | 'test') || 'real';
+    this.updateLbTabs();
+    this.renderLeaderboardTable(
+      this.el.lbModalTableBody as HTMLElement,
+      this.leaderboardViewTrack
+    );
+    this.el.leaderboardModal.hidden = false;
+  }
+
+  closeLeaderboardModal(): void {
+    if (!this.leaderboardModalOpen) return;
+    this.el.leaderboardModal.hidden = true;
+    this.leaderboardModalOpen = false;
+    if (this.wasPausedByModal) {
+      this.wasPausedByModal = false;
+      this.callbacks.onTogglePause();
+    }
+  }
+
+  private switchLbTrack(track: 'real' | 'test'): void {
+    this.leaderboardViewTrack = track;
+    this.updateLbTabs();
+    this.renderLeaderboardTable(
+      this.el.lbModalTableBody as HTMLElement,
+      this.leaderboardViewTrack
+    );
+  }
+
+  private updateLbTabs(): void {
+    if (this.el.optLbReal && this.el.optLbTest) {
+      this.el.optLbReal.setAttribute('aria-checked', String(this.leaderboardViewTrack === 'real'));
+      this.el.optLbTest.setAttribute('aria-checked', String(this.leaderboardViewTrack === 'test'));
+    }
+  }
+
+  private async submitFinishScore(): Promise<void> {
+    if (!this.lastFinishSnapshot) return;
+    const input = this.el.inputPilotName as HTMLInputElement;
+    const name = (input?.value || '').trim() || 'Piloto anónimo';
+    const btn = this.el.btnSubmitScore as HTMLButtonElement;
+    if (btn) btn.disabled = true;
+
+    await leaderboardService.addScore({
+      name,
+      timeMs: this.lastFinishSnapshot.elapsedTimeMs,
+      formattedTime: this.lastFinishSnapshot.formattedTime,
+      topSpeedKmh: this.lastFinishSnapshot.stats.topSpeedKmh,
+      trackType: (this.track?.trackType || 'real'),
+      steerMode: this.steerMode,
+    });
+
+    if (this.el.finishLbForm) this.el.finishLbForm.hidden = true;
+    if (this.el.finishLbSavedMsg) this.el.finishLbSavedMsg.hidden = false;
+
+    this.renderLeaderboardTable(
+      this.el.finishLbTableBody as HTMLElement,
+      (this.track?.trackType || 'real') || 'real'
+    );
+    if (btn) btn.disabled = false;
   }
 
 }

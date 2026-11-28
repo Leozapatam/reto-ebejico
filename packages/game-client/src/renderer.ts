@@ -299,12 +299,12 @@ export class GameRenderer {
     // ── Cámara ──
     const focus: Pose = attract ?? v;
     const speed = attract ? 0 : Math.hypot(v.vx, v.vy);
-    const speedRatio = Math.min(1.2, speed / 330);
+    const speedRatio = Math.min(1.2, speed / 440);
 
     // Anticipación acotada en píxeles de pantalla para que el carro NUNCA se salga por abajo al acelerar
     const maxScreenShift = 50;
     const maxWorldShift = maxScreenShift / Math.max(0.5, this.zoom);
-    const forwardShift = attract ? 0 : Math.min(maxWorldShift, (speed / 330) * maxWorldShift);
+    const forwardShift = attract ? 0 : Math.min(maxWorldShift, (speed / 440) * maxWorldShift);
     const moveAngle = speed > 1 ? Math.atan2(v.vy, v.vx) : focus.angle;
     const targetX = focus.x + (attract ? 0 : Math.cos(moveAngle) * forwardShift);
     const targetY = focus.y + (attract ? 0 : Math.sin(moveAngle) * forwardShift);

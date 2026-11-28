@@ -41,6 +41,7 @@ class GameApp {
     this.renderer.cameraMode = this.settings.camera;
     this.renderer.satelliteLayer.enabled = this.settings.satellite;
 
+    (window as any).__GAME_APP = this;
     this.hud = new HudController(this.sound, this.input, {
       onStartGame: () => this.restartRace(),
       onRestart: () => this.restartRace(),
@@ -73,6 +74,7 @@ class GameApp {
     });
 
     this.hud.setTrack(this.simulation.track, this.record);
+    (window as any).__GAME_HUD = this.hud;
     this.hud.setToggles(this.settings);
 
     // Al cambiar de pestaña la carrera se pausa sola: el cronómetro no corre a espaldas del jugador
