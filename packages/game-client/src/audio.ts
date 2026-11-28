@@ -148,7 +148,7 @@ export class SoundSynthesizer {
     const ctx = this.ctx;
     if (!ctx) return;
     const t = ctx.currentTime;
-    const speed = s.active ? Math.min(1.25, s.speedKmh / 92) : 0;
+    const speed = s.active ? Math.min(1.25, s.speedKmh / 65) : 0;
 
     this.rollFilter?.frequency.setTargetAtTime(320 + speed * 1150, t, 0.08);
     this.rollGain?.gain.setTargetAtTime(speed > 0.02 ? 0.03 + speed * 0.13 : 0, t, 0.08);
@@ -161,8 +161,8 @@ export class SoundSynthesizer {
 
     this.windGain?.gain.setTargetAtTime(speed * speed * 0.05, t, 0.15);
 
-    const drift = s.active && s.speedKmh > 18 ? Math.max(0, s.driftFactor - 0.25) : 0;
-    const brakeScrub = s.active && s.braking && s.speedKmh > 12 ? 0.35 : 0;
+    const drift = s.active && s.speedKmh > 14 ? Math.max(0, s.driftFactor - 0.25) : 0;
+    const brakeScrub = s.active && s.braking && s.speedKmh > 8 ? 0.35 : 0;
     this.screechFilter?.frequency.setTargetAtTime(brakeScrub > drift ? 900 : 2100 + drift * 900, t, 0.05);
     this.screechGain?.gain.setTargetAtTime(Math.min(0.11, Math.max(drift * 0.16, brakeScrub * 0.06)), t, 0.04);
   }

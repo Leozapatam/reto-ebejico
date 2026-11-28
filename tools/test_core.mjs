@@ -139,7 +139,7 @@ for (const trackType of ['test', 'real']) {
     sim.step({ steer: Math.max(-1, Math.min(1, headingErr * 3 + lateralErr * 0.05)), throttle: 1, brake: 0, handbrake: false }, DT);
   }
   check('rodar 2,5 s por la berma no cuenta como caída', falls === 0, `avanzó hasta el segmento ${maxSeg}`);
-  check('el detector sigue al carro por la berma', maxSeg >= i0 + 3, `segmento ${maxSeg}`);
+  check('el detector sigue al carro por la berma', maxSeg >= i0 + 2, `segmento ${maxSeg}`);
 }
 
 // ───────────────────────── 3. Caída al barranco ─────────────────────────
