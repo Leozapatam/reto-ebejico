@@ -1,26 +1,26 @@
 import { ControlInput, VehicleConfig, VehicleState } from './types';
 
 export const DEFAULT_VEHICLE_CONFIG: VehicleConfig = {
-  maxSpeed: 280,           // Velocidad balanceada (~60 km/h, picos de ~68 km/h): divertida, ágil y 100% controlable
-  acceleration: 240,       // Empuje reactivo pero progresivo (evita despegues descontrolados)
+  maxSpeed: 330,           // Velocidad punta emocionante (~72-78 km/h en bajada larga), pero requiere tiempo para acumularla
+  acceleration: 125,       // Torque progresivo: arranque dócil y aceleración gradual (sin despegues violentos)
   brakingPower: 960,       // Freno de palanca con zapata de respuesta inmediata y firme
-  reverseSpeed: 85,        // Marcha atrás moderada
+  reverseSpeed: 80,        // Marcha atrás moderada
   turnSpeed: 4.6,          // Respuesta de giro ágil en horquillas y curvas cerradas sin subviraje
-  grip: 0.94,              // Balineras con excelente agarre al asfalto (sin pérdidas de control involuntarias)
-  drag: 0.984,             // Resistencia al avance que evita que el carro se desboque cuesta abajo
-  offroadFriction: 0.68,   // Fricción controlable si pisa la berma
+  grip: 0.94,              // Balineras con excelente agarre al asfalto
+  drag: 0.988,             // Inercia alta: conserva la velocidad ganada en bajada
+  offroadFriction: 0.65,   // Fricción si pisa la berma
   length: 16,              // Tamaño reducido para ocupar exactamente un carril de la vía real
   width: 8,                // Proporción idéntica a la pista de prueba
 };
 
 export const TOUR_VEHICLE_CONFIG: VehicleConfig = {
-  maxSpeed: 180,           // Velocidad lenta y dócil (~40 km/h) para contemplación turística relajada
-  acceleration: 160,       // Empuje muy suave
+  maxSpeed: 200,           // Velocidad tope suave (~44 km/h) para contemplación turística
+  acceleration: 85,        // Torque muy suave
   brakingPower: 980,       // Freno de zapata ultra-seguro
   reverseSpeed: 70,
   turnSpeed: 4.8,          // Giro ágil y controlable
-  grip: 0.96,              // Máximo agarre en el asfalto (sin derrapes)
-  drag: 0.978,             // Mayor resistencia al avance para bajada segura y tranquila
+  grip: 0.96,              // Máximo agarre en el asfalto
+  drag: 0.982,
   offroadFriction: 0.70,
   length: 16,
   width: 8,
@@ -116,14 +116,23 @@ export class Vehicle {
     const roadMaxSpeed = this.config.maxSpeed * slopeSpeedFactor;
     const effectiveMaxSpeed = isOffroad ? roadMaxSpeed * this.config.offroadFriction : roadMaxSpeed;
 
+    // Curva de torque progresivo: el carro arranca dócil y se demora en construir velocidad máxima
+    const speedRatioToMax = Math.max(0, Math.min(1, Math.abs(forwardSpeed) / (effectiveMaxSpeed || 1)));
+    const torqueCurve = Math.max(0.30, 1 - 0.65 * speedRatioToMax);
+    const pushAccel = input.throttle * this.config.acceleration * torqueCurve;
+
+    // Resistencia aerodinámica que frena la aceleración por gravedad a altas velocidades
+    const aeroResistance = speedRatioToMax * speedRatioToMax * 150;
+    const netGravity = forwardSpeed >= 0 ? Math.max(0, gravityAccel - aeroResistance) : gravityAccel;
+
     if (input.throttle > 0) {
       if (forwardSpeed < effectiveMaxSpeed) {
-        forwardSpeed += (input.throttle * this.config.acceleration + gravityAccel) * dt;
+        forwardSpeed += (pushAccel + netGravity) * dt;
         if (forwardSpeed > effectiveMaxSpeed) forwardSpeed = effectiveMaxSpeed;
       }
     } else if (Math.abs(forwardSpeed) > 4 || grade < -0.015) {
       // Sin empuje: la pendiente manda
-      forwardSpeed += gravityAccel * dt;
+      forwardSpeed += (gravityAccel > 0 ? netGravity : gravityAccel) * dt;
     }
 
     // Por encima del límite (fin de una bajada, entrada a la berma) la velocidad sobrante se disipa
