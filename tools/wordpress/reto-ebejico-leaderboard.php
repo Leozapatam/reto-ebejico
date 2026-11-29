@@ -67,7 +67,7 @@ function reto_ebejico_add_score($request) {
 
     $newEntry = [
         'id'            => sanitize_text_field($params['id'] ?? uniqid('sc_')),
-        'name'          => sanitize_text_field(substr($params['name'], 0, 24)),
+        'name'          => sanitize_text_field(mb_substr($params['name'], 0, 24, 'UTF-8')),
         'timeMs'        => intval($params['timeMs']),
         'formattedTime' => sanitize_text_field($params['formattedTime'] ?? ''),
         'topSpeedKmh'   => intval($params['topSpeedKmh'] ?? 0),
