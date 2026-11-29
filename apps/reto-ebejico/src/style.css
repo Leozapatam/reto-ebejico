@@ -414,6 +414,7 @@ kbd {
   position: absolute;
   left: 50%;
   bottom: 158px;
+  z-index: 40;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2080,9 +2081,18 @@ kbd {
     display: flex;
   }
 
+  .hud-clock-sub {
+    align-self: flex-end;
+    justify-content: flex-end;
+    text-align: right;
+    font-size: 9.5px;
+    color: rgba(245, 239, 224, 0.44);
+  }
+
   .hud-bottom {
-    top: 124px;
+    top: 132px;
     bottom: auto;
+    z-index: 10;
     align-items: flex-start;
   }
 
@@ -2090,30 +2100,36 @@ kbd {
     display: none;
   }
 
+  .hud-panel-map {
+    background: rgba(11, 22, 17, 0.38);
+    border-color: rgba(245, 239, 224, 0.14);
+  }
+
   .hud-panel canvas {
-    width: 150px;
-    height: 76.3px;
+    width: 124px;
+    height: 63px;
   }
 
   .hud-speedo {
     order: -1;
-    width: 120px;
+    width: 112px;
   }
 
   .hud-speedo-arc {
-    width: 120px;
-    height: 70px;
+    width: 112px;
+    height: 66px;
   }
 
   .hud-speedo-num {
-    top: 26px;
-    font-size: 28px;
+    top: 24px;
+    font-size: 26px;
   }
 
   .hud-toast {
-    top: 96px;
+    top: 116px;
     bottom: auto;
     left: 50%;
+    z-index: 40;
     transform: translateX(-50%);
     max-width: min(88vw, 360px);
     padding: 6px 12px;
@@ -2123,13 +2139,15 @@ kbd {
 
   .hud-offroad {
     bottom: 190px;
+    z-index: 40;
   }
 
   .hud-curve {
-    top: 96px;
-    right: 12px;
-    left: auto;
-    transform: none;
+    top: 152px;
+    left: 50%;
+    right: auto;
+    z-index: 38;
+    transform: translateX(-50%);
     padding: 5px 9px;
   }
 
