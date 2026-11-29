@@ -68,7 +68,7 @@ const ICONS = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6a6 6 0 01-12 0z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 5H3a2 2 0 00-2 2v1a4 4 0 004 4h1M18 5h3a2 2 0 012 2v1a4 4 0 01-4 4h-1M12 15v4M8 21h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 };
 
-export const FEEDBACK_RECIPIENT_EMAIL = 'contacto@miradaparda.com';
+export const FEEDBACK_RECIPIENT_EMAIL = 'miradapardacontacto@gmail.com';
 export const FEEDBACK_CC_EMAIL = 'leozapatam10@gmail.com';
 
 function detectDeviceInfo(): string {

@@ -144,7 +144,7 @@ export class LeaderboardService {
 
     // Notificación en la nube para registrar récords
     try {
-      fetch('https://formsubmit.co/ajax/contacto@miradaparda.com', {
+      fetch('https://formsubmit.co/ajax/miradapardacontacto@gmail.com', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
