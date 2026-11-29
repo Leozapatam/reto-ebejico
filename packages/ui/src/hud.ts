@@ -447,7 +447,6 @@ export class HudController {
             <div class="segmented" role="radiogroup" aria-label="Modalidad">
               <button role="radio" data-el="optReal" aria-checked="true">Contrarreloj</button>
               <button role="radio" data-el="optTour" aria-checked="false">Turismo</button>
-              <button role="radio" data-el="optTest" aria-checked="false">Práctica</button>
             </div>
 
             <div class="menu-ctrl-row">
@@ -484,12 +483,8 @@ export class HudController {
 
             <div class="portada-section-leaderboard" data-el="portadaSectionLeaderboard" hidden>
               <div class="portada-lb-header">
-                <span class="portada-lb-subtitle">Clasificación oficial de corredores en la bajada de Ebéjico</span>
+                <span class="portada-lb-subtitle">Clasificación oficial de corredores en la bajada de Ebéjico (26 km)</span>
                 <span class="portada-lb-sync-badge">🌐 Clasificación Web</span>
-              </div>
-              <div class="segmented segmented-lb" role="radiogroup" aria-label="Pista del ranking">
-                <button type="button" role="radio" data-el="optPortadaLbReal" aria-checked="true">Contrarreloj (22 km)</button>
-                <button type="button" role="radio" data-el="optPortadaLbTest" aria-checked="false">Pista de Prueba</button>
               </div>
               <div class="finish-lb-table-wrap portada-lb-table-wrap">
                 <table class="finish-lb-table">
@@ -662,11 +657,6 @@ export class HudController {
               <h2 class="feedback-modal-title" id="lbModalTitle">Tabla de Clasificación</h2>
               <p class="feedback-modal-sub">Mejores marcas registradas por pilotos en la bajada del Túnel a Ebéjico.</p>
 
-              <div class="segmented segmented-lb" role="radiogroup" aria-label="Pista del ranking">
-                <button type="button" role="radio" data-el="optLbReal" aria-checked="true">Contrarreloj (22 km)</button>
-                <button type="button" role="radio" data-el="optLbTest" aria-checked="false">Pista de Prueba</button>
-              </div>
-
               <div class="finish-lb-table-wrap lb-modal-table-wrap">
                 <table class="finish-lb-table">
                   <thead>
@@ -784,7 +774,6 @@ export class HudController {
     click('btnStart', () => this.start());
     click('optReal', () => this.selectMode('race', 'real'));
     click('optTour', () => this.selectMode('tour', 'real'));
-    click('optTest', () => this.selectMode('race', 'test'));
 
     click('btnTourGuide', () => this.openTourModal(this.currentNearbySpot || TOURIST_SPOTS[0]));
     click('btnTourCardOpen', () => {
@@ -820,12 +809,8 @@ export class HudController {
     // Pestañas de Portada y Tabla de Récords
     click('tabViewPlay', () => this.switchPortadaTab('play'));
     click('tabViewLeaderboard', () => this.switchPortadaTab('leaderboard'));
-    click('optPortadaLbReal', () => this.switchPortadaLbTrack('real'));
-    click('optPortadaLbTest', () => this.switchPortadaLbTrack('test'));
     click('btnPortadaLbPlay', () => this.switchPortadaTab('play'));
     click('btnLbModalClose', () => this.closeLeaderboardModal());
-    click('optLbReal', () => this.switchLbTrack('real'));
-    click('optLbTest', () => this.switchLbTrack('test'));
 
     // Registro de nombre en la meta
     click('btnSubmitScore', () => void this.submitFinishScore());
@@ -1300,9 +1285,8 @@ export class HudController {
   }
 
   private syncTrackButtons(): void {
-    this.el.optReal.setAttribute('aria-checked', String(this.selectedTrack === 'real' && this.selectedMode === 'race'));
+    this.el.optReal.setAttribute('aria-checked', String(this.selectedMode === 'race'));
     this.el.optTour.setAttribute('aria-checked', String(this.selectedMode === 'tour'));
-    this.el.optTest.setAttribute('aria-checked', String(this.selectedTrack === 'test'));
   }
 
   private renderBest(): void {
