@@ -460,6 +460,10 @@ export class HudController {
 
             <div class="menu-cta">
               <button class="btn-primary" data-el="btnStart">Iniciar la bajada <kbd>Enter</kbd></button>
+              <button type="button" class="btn-menu-feedback" data-el="btnMenuFeedback">
+                ${ICONS.feedback}
+                <span>Reportar error o enviar opinión</span>
+              </button>
               <p class="menu-best" data-el="menuBest"></p>
             </div>
 
@@ -524,12 +528,44 @@ export class HudController {
           <div class="card">
             <p class="eyebrow">Carrera detenida</p>
             <h2 class="card-title">Pausa</h2>
+            <div class="card-actions">
+              <button class="btn-primary" data-el="btnResume">Continuar <kbd>P</kbd></button>
+              <button class="btn-ghost" data-el="btnPauseSteerToggle">☸️ Dirección: <strong data-el="pauseSteerModeLabel">Botones</strong></button>
+              <button class="btn-ghost" data-el="btnPauseTourGuide">📍 Guía de lugares y mapas</button>
+              <button class="btn-ghost" data-el="btnPauseFeedback">🐞 Reportar error / Opinión</button>
+              <button class="btn-ghost" data-el="btnPauseRestart">Reiniciar <kbd>R</kbd></button>
+              <button class="btn-ghost" data-el="btnPauseMenu">Salir al inicio</button>
+            </div>
+            <ul class="menu-keys menu-keys-compact">
+              <li><kbd>C</kbd> Cambiar vista</li>
+              <li><kbd>M</kbd> Ortofoto / mapa ilustrado</li>
+              <li><kbd>O</kbd> Alternar Timón / Botones</li>
+              <li><kbd>T</kbd> Abrir ficha o guía turística</li>
+              <li><kbd>F</kbd> Volver a la vía (+2,5 s)</li>
+              <li>Rueda del ratón: acercar o alejar</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Meta -->
+        <section class="screen screen-center" data-el="finish" hidden>
+          <div class="card card-wide">
+            <p class="eyebrow" data-el="finishEyebrow">Parque Principal · 1.141 msnm</p>
+            <h2 class="card-title" data-el="finishTitle">¡Llegaste a Ebéjico!</h2>
+            <div class="finish-time">
+              <span class="finish-time-val" data-el="finishTime">00:00.00</span>
+              <span class="finish-badge" data-el="finishBadge" hidden>Nueva marca personal</span>
+              <span class="finish-compare" data-el="finishCompare"></span>
+            </div>
+            <dl class="finish-stats" data-el="finishStats"></dl>
+            <div class="finish-splits" data-el="finishSplits"></div>
+
             <!-- Registro en el Ranking de Ebéjico -->
             <div class="finish-leaderboard-box" data-el="finishLeaderboardBox">
               <div class="finish-lb-header">
                 <span class="finish-lb-title">🏆 Tabla de Récords · Reto Ebéjico</span>
               </div>
-              
+
               <div class="finish-lb-form" data-el="finishLbForm">
                 <label class="form-label" for="pilot-name">Inscribe tu nombre en la clasificación oficial:</label>
                 <div class="finish-lb-input-group">
@@ -560,39 +596,10 @@ export class HudController {
             </div>
 
             <div class="card-actions">
-              <button class="btn-primary" data-el="btnResume">Continuar <kbd>P</kbd></button>
-              <button class="btn-ghost" data-el="btnPauseSteerToggle">☸️ Dirección: <strong data-el="pauseSteerModeLabel">Botones</strong></button>
-              <button class="btn-ghost" data-el="btnPauseTourGuide">📍 Guía de lugares y mapas</button>
-              <button class="btn-ghost" data-el="btnPauseRestart">Reiniciar <kbd>R</kbd></button>
-              <button class="btn-ghost" data-el="btnPauseMenu">Salir al inicio</button>
-            </div>
-            <ul class="menu-keys menu-keys-compact">
-              <li><kbd>C</kbd> Cambiar vista</li>
-              <li><kbd>M</kbd> Ortofoto / mapa ilustrado</li>
-              <li><kbd>O</kbd> Alternar Timón / Botones</li>
-              <li><kbd>T</kbd> Abrir ficha o guía turística</li>
-              <li><kbd>F</kbd> Volver a la vía (+2,5 s)</li>
-              <li>Rueda del ratón: acercar o alejar</li>
-            </ul>
-          </div>
-        </section>
-
-        <!-- Meta -->
-        <section class="screen screen-center" data-el="finish" hidden>
-          <div class="card card-wide">
-            <p class="eyebrow" data-el="finishEyebrow">Parque Principal · 1.141 msnm</p>
-            <h2 class="card-title" data-el="finishTitle">¡Llegaste a Ebéjico!</h2>
-            <div class="finish-time">
-              <span class="finish-time-val" data-el="finishTime">00:00.00</span>
-              <span class="finish-badge" data-el="finishBadge" hidden>Nueva marca personal</span>
-              <span class="finish-compare" data-el="finishCompare"></span>
-            </div>
-            <dl class="finish-stats" data-el="finishStats"></dl>
-            <div class="finish-splits" data-el="finishSplits"></div>
-            <div class="card-actions">
               <button class="btn-primary" data-el="btnAgain">Otra bajada <kbd>Enter</kbd></button>
               <button class="btn-ghost" data-el="btnFinishTourGuide">📍 Lugares y Google Maps</button>
               <button class="btn-ghost" data-el="btnShare">Copiar resultado</button>
+              <button class="btn-ghost" data-el="btnFinishFeedback">🐞 Reportar error / Opinión</button>
               <button class="btn-ghost" data-el="btnFinishMenu">Inicio</button>
             </div>
           </div>
@@ -678,6 +685,70 @@ export class HudController {
             </div>
           </div>
         </section>
+
+        <!-- Modal Reporte de Errores y Opinión de Testers -->
+        <section class="screen screen-tour-modal screen-feedback-modal" data-el="feedbackModal" hidden aria-modal="true" role="dialog" aria-labelledby="feedbackModalTitle">
+          <div class="feedback-modal-card">
+            <header class="tour-modal-header">
+              <div class="tour-modal-meta">
+                <span class="tour-tag">🐞 Reporte de Errores · Mirada Parda</span>
+              </div>
+              <button class="icon-btn tour-modal-close" data-el="btnFeedbackClose" title="Cerrar (Esc)">✕</button>
+            </header>
+
+            <div class="feedback-modal-body">
+              <h2 class="feedback-modal-title" id="feedbackModalTitle">Reportar error o enviar opinión</h2>
+              <p class="feedback-modal-sub">¿Encontraste algún fallo visual, de controles o tienes una sugerencia? Tu reporte llega directo al equipo de Mirada Parda.</p>
+
+              <form class="feedback-form" data-el="feedbackForm">
+                <div class="form-row-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="fb-name">Tu nombre <span class="form-opt">(opcional)</span></label>
+                    <input type="text" id="fb-name" class="form-input" data-el="feedbackName" placeholder="Ej: Carlos M." maxlength="40" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="fb-device">Dispositivo</label>
+                    <input type="text" id="fb-device" class="form-input" data-el="feedbackDevice" placeholder="PC / Móvil" maxlength="60" />
+                  </div>
+                </div>
+
+                <div class="form-row-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="fb-control">Control utilizado</label>
+                    <select id="fb-control" class="form-select" data-el="feedbackControl">
+                      <option value="Botones táctiles">Botones / Teclado</option>
+                      <option value="Timón de lazo (análogo)">Timón de lazo (análogo)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Calificación de la experiencia</label>
+                    <div class="feedback-rating" data-el="feedbackRating">
+                      <button type="button" class="star-btn active" data-val="1" title="1 estrella">★</button>
+                      <button type="button" class="star-btn active" data-val="2" title="2 estrellas">★</button>
+                      <button type="button" class="star-btn active" data-val="3" title="3 estrellas">★</button>
+                      <button type="button" class="star-btn active" data-val="4" title="4 estrellas">★</button>
+                      <button type="button" class="star-btn active" data-val="5" title="5 estrellas">★</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="fb-comments">Describe el error o tu sugerencia</label>
+                  <textarea id="fb-comments" class="form-textarea" data-el="feedbackComments" rows="4" placeholder="Cuéntanos qué ocurrió, en qué parte del recorrido o qué podemos mejorar..." required></textarea>
+                </div>
+
+                <div class="feedback-status" data-el="feedbackStatus" hidden></div>
+
+                <div class="feedback-form-actions">
+                  <button type="button" class="btn-ghost" data-el="btnFeedbackCancel">Cancelar</button>
+                  <button type="submit" class="btn-primary" data-el="btnFeedbackSubmit">
+                    <span data-el="feedbackSubmitText">Enviar a Mirada Parda</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
       </div>`
     );
 
@@ -746,11 +817,52 @@ export class HudController {
     click('optCtrlWheel', () => this.setSteerMode('wheel'));
     click('btnPauseSteerToggle', () => this.toggleSteerMode());
 
+    // Pestañas de Portada y Tabla de Récords
+    click('tabViewPlay', () => this.switchPortadaTab('play'));
+    click('tabViewLeaderboard', () => this.switchPortadaTab('leaderboard'));
+    click('optPortadaLbReal', () => this.switchPortadaLbTrack('real'));
+    click('optPortadaLbTest', () => this.switchPortadaLbTrack('test'));
+    click('btnPortadaLbPlay', () => this.switchPortadaTab('play'));
+    click('btnLbModalClose', () => this.closeLeaderboardModal());
+    click('optLbReal', () => this.switchLbTrack('real'));
+    click('optLbTest', () => this.switchLbTrack('test'));
+
+    // Registro de nombre en la meta
+    click('btnSubmitScore', () => void this.submitFinishScore());
+    this.el.inputPilotName?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        void this.submitFinishScore();
+      }
+    });
+
+    // Formulario de reporte de errores y opinión (Mirada Parda)
+    click('btnMenuFeedback', () => this.openFeedbackModal());
+    click('btnPauseFeedback', () => this.openFeedbackModal());
+    click('btnFinishFeedback', () => this.openFeedbackModal());
+    click('btnFeedbackClose', () => this.closeFeedbackModal());
+    click('btnFeedbackCancel', () => this.closeFeedbackModal());
+    this.el.feedbackForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      void this.submitFeedback();
+    });
+    this.el.feedbackRating?.querySelectorAll<HTMLButtonElement>('.star-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = parseInt(btn.dataset.val || '5', 10);
+        this.setFeedbackRating(val);
+      });
+    });
+
     window.addEventListener('keydown', (e) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+      const activeTag = document.activeElement?.tagName;
+      const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+      if (isTyping && e.code !== 'Escape') return;
+
       switch (e.code) {
         case 'Enter':
         case 'NumpadEnter':
+          if (this.feedbackModalOpen || this.leaderboardModalOpen || this.tourModalOpen) return;
           if (this.screen === 'menu') this.start();
           else if (this.screen === 'finish') this.restart();
           else if (this.screen === 'pause') this.togglePause();
@@ -758,6 +870,16 @@ export class HudController {
           e.preventDefault();
           break;
         case 'Escape':
+          if (this.feedbackModalOpen) {
+            this.closeFeedbackModal();
+            e.preventDefault();
+            break;
+          }
+          if (this.leaderboardModalOpen) {
+            this.closeLeaderboardModal();
+            e.preventDefault();
+            break;
+          }
           if (this.tourModalOpen) {
             this.closeTourModal();
             e.preventDefault();
@@ -1980,20 +2102,19 @@ export class HudController {
   // Leaderboard / Ranking
   private renderFinishLeaderboardSection(): void {
     if (!this.lastFinishSnapshot || !this.el.finishLeaderboardBox) return;
-    if (this.selectedMode === 'tour') {
-      this.el.finishLeaderboardBox.hidden = true;
-      return;
-    }
     this.el.finishLeaderboardBox.hidden = false;
     if (this.el.finishLbForm) this.el.finishLbForm.hidden = false;
     if (this.el.finishLbSavedMsg) this.el.finishLbSavedMsg.hidden = true;
     if (this.el.inputPilotName) {
       (this.el.inputPilotName as HTMLInputElement).value = leaderboardService.getLastSavedPilotName();
     }
-    this.renderLeaderboardTable(
-      this.el.finishLbTableBody as HTMLElement,
-      (this.track?.trackType || 'real') || 'real'
-    );
+    const trackType = this.track?.trackType || 'real';
+    this.renderLeaderboardTable(this.el.finishLbTableBody as HTMLElement, trackType);
+    void leaderboardService.syncOnline().then(() => {
+      if (this.screen === 'finish') {
+        this.renderLeaderboardTable(this.el.finishLbTableBody as HTMLElement, trackType);
+      }
+    });
   }
 
   private renderLeaderboardTable(tbody: HTMLElement, trackType: string): void {
@@ -2105,6 +2226,11 @@ export class HudController {
     }
     if (tab === 'leaderboard') {
       this.renderPortadaLeaderboard();
+      void leaderboardService.syncOnline().then(() => {
+        if (this.portadaActiveTab === 'leaderboard') {
+          this.renderPortadaLeaderboard();
+        }
+      });
     }
   }
 
