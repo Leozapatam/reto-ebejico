@@ -2120,6 +2120,11 @@ export class HudController {
   private renderLeaderboardTable(tbody: HTMLElement, trackType: string): void {
     if (!tbody) return;
     const scores = leaderboardService.getScores(trackType);
+    if (scores.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="6" style="text-align:center; padding:20px 12px; opacity:0.8; font-size:13px;">Aún no hay marcas reales registradas en esta pista. ¡Completa la bajada y registra tu nombre!</td></tr>';
+      return;
+    }
     tbody.innerHTML = scores
       .slice(0, 10)
       .map((s, idx) => {

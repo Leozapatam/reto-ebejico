@@ -19,112 +19,6 @@ const WP_API_ENDPOINT =
     ? 'https://miradaparda.com/wp-json/reto-ebejico/v1/scores'
     : '/wp-json/reto-ebejico/v1/scores';
 
-const DEFAULT_REAL_SCORES: LeaderboardEntry[] = [
-  {
-    id: 'ref-1',
-    name: 'Don Efraín (Tradición)',
-    timeMs: 292180,
-    formattedTime: '04:52.18',
-    topSpeedKmh: 106,
-    trackType: 'real',
-    steerMode: 'wheel',
-    date: '12/11/2026',
-  },
-  {
-    id: 'ref-2',
-    name: 'Checho el de los Rodillos',
-    timeMs: 298420,
-    formattedTime: '04:58.42',
-    topSpeedKmh: 102,
-    trackType: 'real',
-    steerMode: 'wheel',
-    date: '14/11/2026',
-  },
-  {
-    id: 'ref-3',
-    name: 'Mateo V. (Las Partidas)',
-    timeMs: 304100,
-    formattedTime: '05:04.10',
-    topSpeedKmh: 99,
-    trackType: 'real',
-    steerMode: 'buttons',
-    date: '16/11/2026',
-  },
-  {
-    id: 'ref-4',
-    name: 'La Fiera de Occidente',
-    timeMs: 312750,
-    formattedTime: '05:12.75',
-    topSpeedKmh: 96,
-    trackType: 'real',
-    steerMode: 'wheel',
-    date: '18/11/2026',
-  },
-  {
-    id: 'ref-5',
-    name: 'El Mono del Brasil',
-    timeMs: 321300,
-    formattedTime: '05:21.30',
-    topSpeedKmh: 93,
-    trackType: 'real',
-    steerMode: 'buttons',
-    date: '19/11/2026',
-  },
-  {
-    id: 'ref-6',
-    name: 'Carmen R. (Ebéjico)',
-    timeMs: 329800,
-    formattedTime: '05:29.80',
-    topSpeedKmh: 90,
-    trackType: 'real',
-    steerMode: 'wheel',
-    date: '20/11/2026',
-  },
-  {
-    id: 'ref-7',
-    name: 'Julián "El Rápido"',
-    timeMs: 335120,
-    formattedTime: '05:35.12',
-    topSpeedKmh: 88,
-    trackType: 'real',
-    steerMode: 'buttons',
-    date: '21/11/2026',
-  },
-];
-
-const DEFAULT_TEST_SCORES: LeaderboardEntry[] = [
-  {
-    id: 'ref-test-1',
-    name: 'Don Efraín (Prueba)',
-    timeMs: 44200,
-    formattedTime: '00:44.20',
-    topSpeedKmh: 108,
-    trackType: 'test',
-    steerMode: 'wheel',
-    date: '12/11/2026',
-  },
-  {
-    id: 'ref-test-2',
-    name: 'Checho Rodillos',
-    timeMs: 48610,
-    formattedTime: '00:48.61',
-    topSpeedKmh: 104,
-    trackType: 'test',
-    steerMode: 'wheel',
-    date: '14/11/2026',
-  },
-  {
-    id: 'ref-test-3',
-    name: 'Mateo V.',
-    timeMs: 51300,
-    formattedTime: '00:51.30',
-    topSpeedKmh: 98,
-    trackType: 'test',
-    steerMode: 'buttons',
-    date: '16/11/2026',
-  },
-];
-
 export class LeaderboardService {
   private scores: LeaderboardEntry[] = [];
   private lastSavedId: string | null = null;
@@ -139,17 +33,20 @@ export class LeaderboardService {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          this.scores = parsed;
+        if (Array.isArray(parsed)) {
+          // Purgar puntajes simulados antiguos (prefijo ref-) y conservar solo marcas reales
+          const realOnly = parsed.filter((s) => s && !String(s.id || '').startsWith('ref-'));
+          this.scores = realOnly;
+          if (realOnly.length !== parsed.length) {
+            this.saveToStorage();
+          }
           return;
         }
       }
     } catch (e) {
       console.warn('No se pudo leer el leaderboard local:', e);
     }
-    // Seed por defecto
-    this.scores = [...DEFAULT_REAL_SCORES, ...DEFAULT_TEST_SCORES];
-    this.saveToStorage();
+    this.scores = [];
   }
 
   private saveToStorage(): void {
