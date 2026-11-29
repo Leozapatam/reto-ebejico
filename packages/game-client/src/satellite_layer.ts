@@ -124,7 +124,7 @@ export class SatelliteLayer {
         if (cctx) {
           cctx.drawImage(img, 0, 0);
           cctx.globalCompositeOperation = 'destination-out';
-          const F = 36;
+          const F = Math.max(36, Math.round(img.width * 0.14));
           if (tile.missingW) {
             const g = cctx.createLinearGradient(0, 0, F, 0);
             g.addColorStop(0, 'rgba(0,0,0,1)');
@@ -218,7 +218,7 @@ export class SatelliteLayer {
 
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'medium';
+    ctx.imageSmoothingQuality = 'high';
     // De menor a mayor nitidez; un pequeño solape evita costuras al rotar la cámara
     visible.sort((a, b) => a.z - b.z);
     for (const t of visible) {
