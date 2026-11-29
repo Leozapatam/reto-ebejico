@@ -194,6 +194,8 @@ export class HudController {
     this.renderMenuProfile(track);
     this.syncTrackButtons();
     this.renderBest();
+    this.renderRaceCounter();
+    void leaderboardService.syncStatsOnline().then(() => this.renderRaceCounter());
     this.buildProgressTicks(track);
   }
 
@@ -464,6 +466,7 @@ export class HudController {
                 <span>Reportar error o enviar opinión</span>
               </button>
               <p class="menu-best" data-el="menuBest"></p>
+              <p class="menu-race-counter" data-el="raceCounter">🏎️ <strong data-el="raceCounterNum">0</strong> bajadas jugadas</p>
             </div>
 
             <ul class="menu-keys">
@@ -1158,6 +1161,7 @@ export class HudController {
   private start(): void {
     this.sound.ensureStarted();
     this.resetRaceWidgets();
+    void leaderboardService.incrementRaceCount().then(() => this.renderRaceCounter());
     if (this.el.btnTourGuide) {
       this.el.btnTourGuide.hidden = this.selectedMode !== 'tour';
     }
@@ -1287,6 +1291,12 @@ export class HudController {
   private syncTrackButtons(): void {
     this.el.optReal.setAttribute('aria-checked', String(this.selectedMode === 'race'));
     this.el.optTour.setAttribute('aria-checked', String(this.selectedMode === 'tour'));
+  }
+
+  private renderRaceCounter(): void {
+    if (this.el.raceCounterNum) {
+      this.el.raceCounterNum.textContent = leaderboardService.getTotalRaces().toLocaleString('es-CO');
+    }
   }
 
   private renderBest(): void {

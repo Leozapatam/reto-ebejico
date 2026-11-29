@@ -11,21 +11,81 @@ export interface LeaderboardEntry {
 }
 
 const STORAGE_KEY = 'reto-ebejico:leaderboard:v1';
-const WP_API_ENDPOINT =
+const RACE_COUNT_STORAGE_KEY = 'reto-ebejico:race-count:v1';
+const IS_LOCAL_HOST =
   typeof window !== 'undefined' &&
   (window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1' ||
-    window.location.hostname.startsWith('192.168.'))
-    ? 'https://miradaparda.com/wp-json/reto-ebejico/v1/scores'
-    : '/wp-json/reto-ebejico/v1/scores';
+    window.location.hostname.startsWith('192.168.'));
+const WP_API_ENDPOINT = IS_LOCAL_HOST
+  ? 'https://miradaparda.com/wp-json/reto-ebejico/v1/scores'
+  : '/wp-json/reto-ebejico/v1/scores';
+const WP_STATS_ENDPOINT = IS_LOCAL_HOST
+  ? 'https://miradaparda.com/wp-json/reto-ebejico/v1/stats'
+  : '/wp-json/reto-ebejico/v1/stats';
 
 export class LeaderboardService {
   private scores: LeaderboardEntry[] = [];
   private lastSavedId: string | null = null;
+  private totalRaces: number = 0;
 
   constructor() {
     this.loadFromStorage();
+    this.loadRaceCount();
     this.syncOnline();
+    this.syncStatsOnline();
+  }
+
+  private loadRaceCount(): void {
+    try {
+      const raw = localStorage.getItem(RACE_COUNT_STORAGE_KEY);
+      if (raw) {
+        const parsed = parseInt(raw, 10);
+        if (!Number.isNaN(parsed) && parsed >= 0) {
+          this.totalRaces = parsed;
+        }
+      }
+    } catch {}
+  }
+
+  private saveRaceCount(): void {
+    try {
+      localStorage.setItem(RACE_COUNT_STORAGE_KEY, String(this.totalRaces));
+    } catch {}
+  }
+
+  getTotalRaces(): number {
+    return this.totalRaces;
+  }
+
+  async syncStatsOnline(): Promise<number> {
+    try {
+      const res = await fetch(WP_STATS_ENDPOINT, { method: 'GET' });
+      if (res.ok) {
+        const data = (await res.json()) as { totalRaces?: number };
+        if (typeof data?.totalRaces === 'number' && data.totalRaces >= 0) {
+          this.totalRaces = Math.max(this.totalRaces, data.totalRaces);
+          this.saveRaceCount();
+        }
+      }
+    } catch {}
+    return this.totalRaces;
+  }
+
+  async incrementRaceCount(): Promise<number> {
+    this.totalRaces += 1;
+    this.saveRaceCount();
+    try {
+      const res = await fetch(WP_STATS_ENDPOINT, { method: 'POST' });
+      if (res.ok) {
+        const data = (await res.json()) as { totalRaces?: number };
+        if (typeof data?.totalRaces === 'number' && data.totalRaces > this.totalRaces) {
+          this.totalRaces = data.totalRaces;
+          this.saveRaceCount();
+        }
+      }
+    } catch {}
+    return this.totalRaces;
   }
 
   private loadFromStorage(): void {

@@ -23,7 +23,31 @@ add_action('rest_api_init', function () {
             'permission_callback' => '__return_true',
         ],
     ]);
+
+    register_rest_route('reto-ebejico/v1', '/stats', [
+        [
+            'methods'             => 'GET',
+            'callback'            => 'reto_ebejico_get_stats',
+            'permission_callback' => '__return_true',
+        ],
+        [
+            'methods'             => 'POST',
+            'callback'            => 'reto_ebejico_increment_stats',
+            'permission_callback' => '__return_true',
+        ],
+    ]);
 });
+
+function reto_ebejico_get_stats() {
+    $total = intval(get_option('reto_ebejico_total_races', 0));
+    return rest_ensure_response(['totalRaces' => $total]);
+}
+
+function reto_ebejico_increment_stats() {
+    $total = intval(get_option('reto_ebejico_total_races', 0)) + 1;
+    update_option('reto_ebejico_total_races', $total);
+    return rest_ensure_response(['success' => true, 'totalRaces' => $total]);
+}
 
 function reto_ebejico_get_scores() {
     $scores = get_option('reto_ebejico_scores', []);

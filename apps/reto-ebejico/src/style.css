@@ -2640,3 +2640,21 @@ kbd {
   display: flex;
   justify-content: center;
 }
+
+.menu-race-counter {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: rgba(245, 239, 224, 0.78);
+  background: rgba(13, 28, 21, 0.55);
+  border: 1px solid rgba(200, 169, 110, 0.25);
+  padding: 5px 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.menu-race-counter strong {
+  color: var(--ebejico-oro-ancestral, #c8a96e);
+  font-family: var(--font-mono);
+}
