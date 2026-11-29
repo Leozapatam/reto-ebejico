@@ -431,6 +431,12 @@ export class HudController {
               </div>
             </div>
 
+                        <div class="portada-view-tabs" role="tablist" aria-label="Vista de portada">
+              <button type="button" class="portada-tab-btn active" data-el="tabViewPlay" role="tab" aria-selected="true">🏁 Jugar Carrera</button>
+              <button type="button" class="portada-tab-btn" data-el="tabViewLeaderboard" role="tab" aria-selected="false">🏆 Tabla de Récords</button>
+            </div>
+
+            <div class="portada-section-play" data-el="portadaSectionPlay">
             <dl class="menu-facts" data-el="facts"></dl>
 
             <figure class="menu-profile">
@@ -470,6 +476,36 @@ export class HudController {
             <p class="menu-credits">
               Trazado: © contribuidores de OpenStreetMap (ODbL) · Relieve: Copernicus DEM GLO-30 · Juego gratuito, sin publicidad ni datos personales.
             </p>
+            </div><!-- /portadaSectionPlay -->
+
+            <div class="portada-section-leaderboard" data-el="portadaSectionLeaderboard" hidden>
+              <div class="portada-lb-header">
+                <span class="portada-lb-subtitle">Clasificación oficial de corredores en la bajada de Ebéjico</span>
+                <span class="portada-lb-sync-badge">🌐 Clasificación Web</span>
+              </div>
+              <div class="segmented segmented-lb" role="radiogroup" aria-label="Pista del ranking">
+                <button type="button" role="radio" data-el="optPortadaLbReal" aria-checked="true">Contrarreloj (22 km)</button>
+                <button type="button" role="radio" data-el="optPortadaLbTest" aria-checked="false">Pista de Prueba</button>
+              </div>
+              <div class="finish-lb-table-wrap portada-lb-table-wrap">
+                <table class="finish-lb-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Piloto</th>
+                      <th>Tiempo</th>
+                      <th>Vel. Máx</th>
+                      <th>Giro</th>
+                      <th>Fecha</th>
+                    </tr>
+                  </thead>
+                  <tbody data-el="portadaLbTableBody"></tbody>
+                </table>
+              </div>
+              <div class="portada-lb-actions">
+                <button type="button" class="btn-primary" data-el="btnPortadaLbPlay">Volver a la pista <kbd>Enter</kbd></button>
+              </div>
+            </div>
           </div>
 
           <aside class="menu-cart-showcase-desktop" aria-hidden="true">
@@ -1274,13 +1310,14 @@ export class HudController {
     this.setText(this.el.placeName, shortName(place).replace(/^Boca Occidental del /, ''));
 
     // Módulo Turismo: detección de hito patrimonial/turístico cercano (Ruta real en modo Turismo)
+    // En turismo, cada mensaje para la carrera automáticamente
     if (this.selectedMode === 'tour' && this.selectedTrack === 'real') {
       const nearby = getNearbyTouristSpot(snapshot.segmentIndex, 10);
       if (nearby) {
         if (this.currentNearbySpot?.id !== nearby.id) {
           this.currentNearbySpot = nearby;
           this.saveVisitedSpot(nearby.id);
-          this.showTourCard(nearby);
+          this.openTourModal(nearby); // Pausa y muestra la ficha con foto y mapa
         }
       } else if (this.currentNearbySpot) {
         this.hideTourCard();
@@ -2047,6 +2084,46 @@ export class HudController {
       (this.track?.trackType || 'real') || 'real'
     );
     if (btn) btn.disabled = false;
+  }
+
+
+  // Pestañas de Portada: Jugar vs Tabla de Récords
+  private portadaActiveTab: 'play' | 'leaderboard' = 'play';
+  private portadaLbTrack: 'real' | 'test' = 'real';
+
+  private switchPortadaTab(tab: 'play' | 'leaderboard'): void {
+    this.portadaActiveTab = tab;
+    if (this.el.tabViewPlay && this.el.tabViewLeaderboard) {
+      this.el.tabViewPlay.classList.toggle('active', tab === 'play');
+      this.el.tabViewPlay.setAttribute('aria-selected', String(tab === 'play'));
+      this.el.tabViewLeaderboard.classList.toggle('active', tab === 'leaderboard');
+      this.el.tabViewLeaderboard.setAttribute('aria-selected', String(tab === 'leaderboard'));
+    }
+    if (this.el.portadaSectionPlay && this.el.portadaSectionLeaderboard) {
+      this.el.portadaSectionPlay.hidden = tab !== 'play';
+      this.el.portadaSectionLeaderboard.hidden = tab !== 'leaderboard';
+    }
+    if (tab === 'leaderboard') {
+      this.renderPortadaLeaderboard();
+    }
+  }
+
+  private switchPortadaLbTrack(track: 'real' | 'test'): void {
+    this.portadaLbTrack = track;
+    if (this.el.optPortadaLbReal && this.el.optPortadaLbTest) {
+      this.el.optPortadaLbReal.setAttribute('aria-checked', String(track === 'real'));
+      this.el.optPortadaLbTest.setAttribute('aria-checked', String(track === 'test'));
+    }
+    this.renderPortadaLeaderboard();
+  }
+
+  private renderPortadaLeaderboard(): void {
+    if (this.el.portadaLbTableBody) {
+      this.renderLeaderboardTable(
+        this.el.portadaLbTableBody as HTMLElement,
+        this.portadaLbTrack
+      );
+    }
   }
 
 }

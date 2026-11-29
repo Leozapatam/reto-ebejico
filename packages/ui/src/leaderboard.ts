@@ -11,7 +11,13 @@ export interface LeaderboardEntry {
 }
 
 const STORAGE_KEY = 'reto-ebejico:leaderboard:v1';
-const WP_API_ENDPOINT = '/wp-json/reto-ebejico/v1/scores';
+const WP_API_ENDPOINT =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname.startsWith('192.168.'))
+    ? 'https://miradaparda.com/wp-json/reto-ebejico/v1/scores'
+    : '/wp-json/reto-ebejico/v1/scores';
 
 const DEFAULT_REAL_SCORES: LeaderboardEntry[] = [
   {
@@ -236,8 +242,27 @@ export class LeaderboardService {
         body: JSON.stringify(entry),
       });
     } catch {
-      // Ignorar silenciosamente si no hay backend activo
+      // Fallback o local
     }
+
+    // Notificación en la nube para registrar récords
+    try {
+      fetch('https://formsubmit.co/ajax/contacto@miradaparda.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: `[Reto Ebéjico - Nuevo Récord] ${entry.formattedTime} por ${entry.name} (${entry.topSpeedKmh} km/h)`,
+          piloto: entry.name,
+          tiempo: entry.formattedTime,
+          vel_maxima: `${entry.topSpeedKmh} km/h`,
+          control: entry.steerMode === 'wheel' ? 'Timón de lazo' : 'Botones',
+          pista: entry.trackType === 'real' ? 'Contrarreloj 22 km' : 'Pista de prueba',
+          fecha: entry.date,
+          _cc: 'leozapatam10@gmail.com',
+          _template: 'table',
+        }),
+      }).catch(() => {});
+    } catch {}
   }
 }
 

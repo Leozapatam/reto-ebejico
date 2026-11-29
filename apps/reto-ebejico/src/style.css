@@ -2111,7 +2111,14 @@ kbd {
   }
 
   .hud-toast {
-    bottom: 145px;
+    top: 96px;
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(88vw, 360px);
+    padding: 6px 12px;
+    font-size: 12.5px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
   }
 
   .hud-offroad {
@@ -2119,7 +2126,19 @@ kbd {
   }
 
   .hud-curve {
-    top: 232px;
+    top: 96px;
+    right: 12px;
+    left: auto;
+    transform: none;
+    padding: 5px 9px;
+  }
+
+  .hud-curve-text strong {
+    font-size: 12px;
+  }
+
+  .hud-curve-text span {
+    font-size: 10px;
   }
 
   .menu-keys:not(.menu-keys-compact) {
@@ -2535,4 +2554,71 @@ kbd {
 
 .lb-modal-table-wrap {
   max-height: 380px;
+}
+
+
+/* Pestañas de Portada (Jugar vs Tabla de Récords) */
+.portada-view-tabs {
+  display: flex;
+  margin: 12px 0 14px;
+  background: rgba(6, 14, 10, 0.7);
+  border: 1px solid rgba(200, 169, 110, 0.3);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 4px;
+}
+
+.portada-tab-btn {
+  flex: 1;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: var(--ebejico-oro-ancestral, #c8a96e);
+  font-size: 13.5px;
+  font-weight: 600;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.portada-tab-btn.active {
+  background: var(--ebejico-oro-ancestral, #c8a96e);
+  color: #0d1c15;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.portada-section-leaderboard {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.portada-lb-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.portada-lb-subtitle {
+  font-size: 12.5px;
+  color: var(--ebejico-crema-niebla, #e8ddc8);
+  opacity: 0.9;
+}
+
+.portada-lb-sync-badge {
+  font-size: 11px;
+  color: #a4f0c0;
+  background: rgba(20, 80, 40, 0.5);
+  border: 1px solid rgba(80, 200, 120, 0.4);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.portada-lb-table-wrap {
+  max-height: 280px;
+  margin-bottom: 14px;
+}
+
+.portada-lb-actions {
+  display: flex;
+  justify-content: center;
 }

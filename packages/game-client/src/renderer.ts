@@ -1362,7 +1362,7 @@ export class GameRenderer {
       const tw = ctx.measureText(text).width;
       const bw = tw + (small ? (isMobile ? 8 : 10) : (isMobile ? 14 : 18));
       const bh = small ? (isMobile ? 15 : 16) : (isMobile ? 21 : 24);
-      const by = sy - (small ? (isMobile ? 18 : 20) : (isMobile ? 28 : 34));
+      const by = sy - (small ? (isMobile ? 18 : 20) : (isMobile ? 36 : 34));
       // El tablero se abre hacia el lado contrario a la vía para no taparla
       const roadSx = (m.a * s.rx + m.c * s.ry + m.e) / this.dpr;
       const dir = s.kind === 'closed' ? 0 : sx >= roadSx ? 1 : -1;
